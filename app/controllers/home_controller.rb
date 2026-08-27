@@ -5,6 +5,10 @@
 #   the COPYRIGHT file.
 
 class HomeController < ApplicationController
+  # Expose the devise view helpers the sign-in form needs, so the entry route
+  # can render it directly instead of paying a redirect round trip first.
+  helper_method :resource, :resource_name, :devise_mapping
+
   def show
     partial_dir = Rails.root.join("app", "views", "home")
     if user_signed_in?
@@ -15,8 +19,11 @@ class HomeController < ApplicationController
          partial_dir.join("_show.haml").exist?
         render :show
       else
+        # Render the sign-in page directly: a redirect to it would cost the
+        # visitor a full round trip before the entry page can even start.
         expires_in 5.minutes, public: false if flash.empty?
-        redirect_to user_session_path
+        lookup_context.prefixes = ["sessions"] + lookup_context.prefixes
+        render "sessions/new"
       end
     elsif partial_dir.join("_show.html.haml").exist? ||
           partial_dir.join("_show.html.erb").exist? ||
@@ -31,6 +38,18 @@ class HomeController < ApplicationController
 
   def podmin
     render :podmin
+  end
+
+  def resource
+    @resource ||= User.new
+  end
+
+  def resource_name
+    :user
+  end
+
+  def devise_mapping
+    @devise_mapping ||= Devise.mappings[:user]
   end
 
   def toggle_mobile
