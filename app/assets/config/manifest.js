@@ -2,6 +2,7 @@
 
 //= link main.js
 //= link mobile/mobile.js
+//= link mobile/mobile_anonymous.js
 //= link contact-list.js
 //= link jquery3.js
 //= link jquery_ujs.js

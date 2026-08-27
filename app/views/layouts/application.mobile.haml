@@ -7,7 +7,7 @@
   %head{prefix: og_prefix}
     - @defer_scripts = true
     - content_for :javascript do
-      = javascript_include_tag "mobile/mobile", defer: true
+      = javascript_include_tag user_signed_in? ? "mobile/mobile" : "mobile/mobile_anonymous", defer: true
       = load_javascript_locales defer: true
 
     = render "layouts/head"
