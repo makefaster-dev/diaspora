@@ -33,10 +33,28 @@ namespace :assets do
     end
   end
 
+  desc "Create brotli-compressed siblings of compressible assets"
+  task brotli_assets: :environment do
+    require "brotli"
+
+    extensions = %w[.js .css .svg .json .ico .eot .otf .ttf .html .txt .map]
+    Dir.glob(File.join(assets_manifest.directory, "**", "*")).each do |path|
+      next unless File.file?(path)
+      next unless extensions.include?(File.extname(path))
+
+      brotli_path = "#{path}.br"
+      next if File.exist?(brotli_path) && FileUtils.uptodate?(brotli_path, [path])
+
+      File.binwrite(brotli_path, Brotli.deflate(File.binread(path), quality: 11))
+      FileUtils.touch(brotli_path, mtime: File.mtime(path))
+    end
+  end
+
   # Augment precompile with error page generation
   Rake::Task[:precompile].enhance do
     Rake::Task["assets:generate_error_pages"].invoke
     Rake::Task["assets:non_digest_assets"].invoke
+    Rake::Task["assets:brotli_assets"].invoke
   end
 
   Rake::Task[:generate_error_pages].enhance ["yarn:install"]
