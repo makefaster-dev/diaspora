@@ -9,6 +9,11 @@ class SessionsController < Devise::SessionsController
   before_action :authenticate_with_2fa, only: :create
   # rubocop:enable Rails/LexicallyScopedActionFilter
 
+  def new
+    expires_in 5.minutes, public: false if flash.empty?
+    super
+  end
+
   def find_user
     return User.find_for_authentication(username: params[:user][:username]) if params[:user][:username]
 

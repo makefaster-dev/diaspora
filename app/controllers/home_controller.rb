@@ -15,6 +15,7 @@ class HomeController < ApplicationController
          partial_dir.join("_show.haml").exist?
         render :show
       else
+        expires_in 5.minutes, public: false if flash.empty?
         redirect_to user_session_path
       end
     elsif partial_dir.join("_show.html.haml").exist? ||
