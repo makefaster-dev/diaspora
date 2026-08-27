@@ -55,6 +55,7 @@ gem "sidekiq-cron", "2.3.1"
 
 # Compression
 
+gem "brotli", "0.7.0"
 gem "terser", "1.2.7"
 
 # Configuration

@@ -21,9 +21,9 @@ module LayoutHelper
     pod_name
   end
 
-  def load_javascript_locales(section = 'javascripts')
+  def load_javascript_locales(section = 'javascripts', defer: false)
     nonced_javascript_tag do
-      <<-JS.html_safe
+      run_after_dom_loaded(<<-JS.html_safe, defer: defer)
         Diaspora.I18n.load(#{get_javascript_strings_for(I18n.locale, section).to_json},
                            "#{I18n.locale}",
                            #{get_javascript_strings_for(DEFAULT_LANGUAGE, section).to_json});

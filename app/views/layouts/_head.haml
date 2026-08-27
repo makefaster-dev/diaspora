@@ -20,7 +20,7 @@
 - if Rails.env.test?
   = stylesheet_link_tag :poltergeist_disable_transition, media: "all"
 
-= jquery_include_tag
+= jquery_include_tag defer: @defer_scripts.present?
 = include_gon(camel_case: true, nonce: content_security_policy_script_nonce)
 = yield(:javascript)
 
