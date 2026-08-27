@@ -4,7 +4,7 @@
 
 %script{nonce: content_security_policy_script_nonce}
   :plain
-    $(document).ready(function () {
+    document.addEventListener("DOMContentLoaded", function () {
       var data = $.parseJSON( "#{escape_javascript(@contacts_json).html_safe}" ),
           autocompleteInput = $("#contacts-search-input");
 

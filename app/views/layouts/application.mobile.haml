@@ -5,9 +5,10 @@
 !!!
 %html{lang: I18n.locale.to_s, dir: (rtl? ? "rtl" : "ltr")}
   %head{prefix: og_prefix}
+    - @defer_scripts = true
     - content_for :javascript do
-      = javascript_include_tag "mobile/mobile"
-      = load_javascript_locales
+      = javascript_include_tag "mobile/mobile", defer: true
+      = load_javascript_locales defer: true
 
     = render "layouts/head"
     = include_color_theme "mobile"

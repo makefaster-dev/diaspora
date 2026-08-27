@@ -56,7 +56,11 @@ module ApplicationHelper
 
   # Require jQuery from CDN if possible, falling back to vendored copy, and require
   # vendored jquery_ujs
-  def jquery_include_tag
+  #
+  # With defer: true the script tags do not block rendering; inline snippets
+  # that need jQuery are delayed until DOMContentLoaded, which fires after all
+  # deferred scripts have executed in order.
+  def jquery_include_tag(defer: false)
     buf = []
     if AppConfig.privacy.jquery_cdn?
       version = Jquery::Rails::JQUERY_3_VERSION
@@ -65,12 +69,19 @@ module ApplicationHelper
         nonced_javascript_tag("!window.jQuery && document.write(unescape('#{j javascript_include_tag('jquery3')}'));")
       ]
     else
-      buf << [javascript_include_tag("jquery3")]
+      buf << [javascript_include_tag("jquery3", defer: defer)]
     end
-    buf << [javascript_include_tag("jquery_ujs")]
-    buf << [nonced_javascript_tag("jQuery.ajaxSetup({'cache': false});")]
+    buf << [javascript_include_tag("jquery_ujs", defer: defer)]
+    buf << [nonced_javascript_tag(run_after_dom_loaded("jQuery.ajaxSetup({'cache': false});", defer: defer))]
     buf << [nonced_javascript_tag("$.fx.off = true;")] if Rails.env.test?
     buf.join("\n").html_safe
+  end
+
+  # Wraps an inline JS snippet so it runs once deferred scripts have executed
+  def run_after_dom_loaded(script, defer: true)
+    return script.html_safe unless defer
+
+    "document.addEventListener('DOMContentLoaded', function() { #{script} });".html_safe
   end
 
   def qrcode_uri
